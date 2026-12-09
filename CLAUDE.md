@@ -66,14 +66,15 @@ Project to create a joomla 6.x module to display markdown files by given remote 
 6. [ ] polish and release, one sub-step at a time:
    a. [x] github.com blob URL -> raw.githubusercontent.com URL before fetch (cache key uses raw URL),
           standard field "Module Class Suffix" (moduleclass_sfx)
-   b. [ ] heading offset parameter 0-5 (h1 -> h1+n, max h6, default 1), commonmark listener in ConverterFactory
+   b. [x] heading offset parameter 0-5 (h1 -> h1+n, max h6, default 1), commonmark listener in ConverterFactory
    c. [ ] documentation: README.md (usage, settings, caching/ETag), third-party licenses of vendor,
           changelog.xml entries
    d. [ ] update server file .update/mod_remotemarkdown_update.xml, build release, tag, GitHub release
-   Open questions: Joomla 5 support (needs PHP 8.3),
-   first version (0.1.0 or 1.0.0), who publishes (tag/push/GitHub release)
+   Decided: first release is 0.1.0, Joomla 6 only. changelog.xml has one entry 0.1.0,
+   add items to it for every change until the release.
+   Open question: who publishes (tag/push/GitHub release)
 7. [ ] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
        testData/relLinksFolders, decide target of .md links (see doc/relativeLinks_followingMdFiles.md)
 
 ## Current step
-Step 6b.
+Step 6c.

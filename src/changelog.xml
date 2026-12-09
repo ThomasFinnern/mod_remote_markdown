@@ -11,10 +11,29 @@
 	<changelog>
 		<element>mod_remotemarkdown</element>
 		<type>module</type>
-		<version>0.0.1</version>
+		<version>0.1.0</version>
 		<date>2026-12-09</date>
 		<note>
-			<item>Initial scaffold of the Joomla 6 site module</item>
+			<item>First release of the Joomla 6 site module</item>
+			<item>Relative links and images inside the markdown file are not rewritten yet</item>
 		</note>
+		<addition>
+			<item>Displays a remote markdown file, given by URL, as HTML</item>
+			<item>Markdown conversion with league/commonmark, GitHub flavoured or strict CommonMark</item>
+			<item>GitHub file page URLs (github.com/.../blob/...) are converted to the raw file URL</item>
+			<item>Raw HTML in the markdown: show as text (default), remove or allow</item>
+			<item>Unsafe links (javascript: and similar) are always removed</item>
+			<item>Single line breaks: ignore or show as line break</item>
+			<item>Heading offset 0-5 (default 1: h1 becomes h2)</item>
+			<item>Heading IDs for links to sections (#section)</item>
+			<item>Footnotes</item>
+			<item>External links: open in new tab, nofollow</item>
+			<item>Bootstrap classes for tables, blockquotes and images</item>
+			<item>Timeout for fetching the remote file</item>
+			<item>Own cache, independent of the global caching setting, with cache time</item>
+			<item>ETag check after the cache time: unchanged files are not downloaded again</item>
+			<item>Short error messages, technical details in Joomla debug mode</item>
+			<item>Module class suffix</item>
+		</addition>
 	</changelog>
 </changelogs>
