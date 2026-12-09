@@ -16,7 +16,7 @@
 .idea
 
 # --- claude ---------------
-CLAUDE.md
+
 .claude/
 # link to other plugin sources for claude
 doc/dev/plg_remoteMarkdown 

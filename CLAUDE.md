@@ -1,0 +1,72 @@
+# CLAUDE_.md
+
+Project to create a joomla 6.x module to display markdown files by given remote links
+
+## Folder and files
+
+./src: The module itself (mod_remotemarkdown, namespace Finnern\Module\RemoteMarkdown\Site)
+   - mod_remotemarkdown.xml: manifest with all module parameters
+   - services/provider.php: DI registration, loads vendor/autoload.php
+   - src/Dispatcher/Dispatcher.php: layout data (url, html), passes params, site host, debug flag
+   - src/Helper/RemoteMarkdownHelper.php: cache with ETag check, fetch (Joomla\Http\HttpFactory), errors, convert
+   - src/Helper/ConverterFactory.php: builds league/commonmark converter from module params
+   - tmpl/default.php, language/en-GB/*.ini
+   - vendor/: league/commonmark and dependencies, committed to git (do not ignore)
+./composer.json, ./composer.lock: bundled libraries, vendor-dir is src/vendor, platform php 8.3
+./.buildPHP: build a installable zip file, use build__step.bat 
+   - composer_install.bat: composer install --no-dev -o (run before build when libraries changed)
+./.packages: Keeps created build zips
+
+./doc: Keeps documentation
+   - relativeLinks_followingMdFiles.md: why browsing linked .md files fits a component better
+./doc/dev: Developer documentation 
+
+./testData/relLinksFolders: md files in 3 parallel trees (folderA, folderB, "folder C" with spaces),
+   3 levels deep, each links to all others; section 2 links must be kept, section 3 edge cases
+
+
+./doc/dev/plg_remoteMarkdown: 
+   Folder links to similar project plg_remoteMarkdown, which does a similar 
+   solution but as plugin. It should only be read and not changed. This 
+   is a general information. We want to use a better approach.
+   code style is for an older joomla version 
+
+## Conventions
+
+- Type hints on all functions, short docstrings.
+- Keep functions small and pure where possible; no global state.
+- code should be standard joomla 6 code
+- 
+
+## How to work with me
+- I build this in small steps. Do ONE step at a time, then stop.
+- Before changing multiple files or the structure, explain the plan briefly and wait.
+- Don't add features I didn't ask for; list ideas at the end instead.
+- Commit only when I ask, always directly on main (no feature branches). Do not push.
+
+## Decisions
+- Markdown converter: league/commonmark (not Parsedown), safe defaults (raw HTML escaped, unsafe links blocked)
+- Errors: short message for everyone, technical details only in Joomla debug mode
+- Module shows one file; browsing linked .md files would be a component (see doc)
+
+
+
+
+
+## Roadmap
+
+1. [x] general scaffolding module
+2. [x] markdown to HTML with league/commonmark (bundled via composer, safe mode), first with a fixed sample text
+3. [x] fetch the remote file (Joomla HttpFactory, timeout, error handling) and convert it
+4. [x] bringing league/commonmark properties to the user
+       (flavour, raw HTML, soft break, heading ids, footnotes, external links, Bootstrap classes, timeout)
+5. [x] caching (Joomla cache, lifetime parameter)
+       (own group mod_remotemarkdown, independent of global caching, HTML + ETag stored,
+       If-None-Match after cache time, errors never cached)
+6. [ ] polish and release: CSS class, heading level, update server file, de-DE, first release,
+       github.com blob URL -> raw URL conversion
+7. [ ] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
+       testData/relLinksFolders, decide target of .md links (see doc/relativeLinks_followingMdFiles.md)
+
+## Current step
+Step 6.
