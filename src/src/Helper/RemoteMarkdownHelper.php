@@ -10,6 +10,9 @@
 
 namespace Finnern\Module\RemoteMarkdown\Site\Helper;
 
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
+use Joomla\CMS\Cache\Controller\OutputController;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Http\HttpFactory;
 use Joomla\Registry\Registry;
@@ -33,10 +36,26 @@ class RemoteMarkdownHelper
     private const int TIMEOUT_DEFAULT = 10;
 
     /**
+     * Default cache lifetime in minutes and the module's own cache group.
+     */
+    private const int CACHE_LIFETIME_DEFAULT = 60;
+    private const string CACHE_GROUP         = 'mod_remotemarkdown';
+
+    /**
+     * Minimum time in minutes a cache entry is kept (7 days), so its ETag can be used after the cache time.
+     */
+    private const int CACHE_STORE_MINUTES = 10080;
+
+    /**
      * Returns the HTML for the given markdown URL, or an error message.
      *
+     * With cache on, the HTML is stored together with the ETag of the remote file. Within the
+     * cache time the stored HTML is returned. After it, the server is asked with If-None-Match:
+     * on 304 Not Modified the stored HTML is reused, otherwise the file is converted again.
+     * Error messages are never cached.
+     *
      * @param   string    $markdownUrl  URL of the remote markdown file.
-     * @param   Registry  $params       Module parameters (timeout, markdown options).
+     * @param   Registry  $params       Module parameters (timeout, cache, markdown options).
      * @param   string    $siteHost     Host of this Joomla site (links to it are internal).
      * @param   bool      $showDetails  Add technical details to error messages (Joomla debug mode).
      *
@@ -48,29 +67,192 @@ class RemoteMarkdownHelper
             return '';
         }
 
-        if (!$this->isHttpUrl($markdownUrl)) {
-            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_SCHEME', $markdownUrl, $showDetails);
+        if (!(bool) $params->get('cache_enabled', 1)) {
+            return $this->fetchAndConvert($markdownUrl, $params, $siteHost, $showDetails, '')['html'];
         }
 
+        $cache    = $this->cacheController($params);
+        $cacheKey = $this->cacheKey($markdownUrl, $params, $siteHost);
+        $entry    = $this->readEntry($cache, $cacheKey);
+
+        if ($entry !== null && time() - $entry['checked'] < $this->cacheLifetime($params) * 60) {
+            return $entry['html'];
+        }
+
+        $result = $this->fetchAndConvert($markdownUrl, $params, $siteHost, $showDetails, $entry['etag'] ?? '');
+
+        if ($result['notModified'] && $entry !== null) {
+            $this->storeEntry($cache, $cacheKey, $entry['html'], $entry['etag']);
+
+            return $entry['html'];
+        }
+
+        if ($result['ok']) {
+            $this->storeEntry($cache, $cacheKey, $result['html'], $result['etag']);
+        }
+
+        return $result['html'];
+    }
+
+    /**
+     * Fetches the remote file and converts it.
+     *
+     * @param   string    $markdownUrl  URL of the remote markdown file.
+     * @param   Registry  $params       Module parameters.
+     * @param   string    $siteHost     Host of this Joomla site.
+     * @param   bool      $showDetails  Add technical details to error messages.
+     * @param   string    $etag         ETag of the cached version ('' = none), sent as If-None-Match.
+     *
+     * @return  array{html: string, ok: bool, etag: string, notModified: bool}
+     */
+    private function fetchAndConvert(
+        string $markdownUrl,
+        Registry $params,
+        string $siteHost,
+        bool $showDetails,
+        string $etag
+    ): array {
+        if (!$this->isHttpUrl($markdownUrl)) {
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_SCHEME', $markdownUrl, $showDetails);
+        }
+
+        $headers = $etag === '' ? [] : ['If-None-Match' => $etag];
+
         try {
-            $response = (new HttpFactory())->getHttp()->get($markdownUrl, [], $this->timeout($params));
+            $response = (new HttpFactory())->getHttp()->get($markdownUrl, $headers, $this->timeout($params));
         } catch (\Exception $e) {
-            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_REQUEST', $e->getMessage(), $showDetails);
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_REQUEST', $e->getMessage(), $showDetails);
         }
 
         $status = $response->getStatusCode();
 
+        if ($status === 304 && $etag !== '') {
+            return ['html' => '', 'ok' => true, 'etag' => $etag, 'notModified' => true];
+        }
+
         if ($status !== 200) {
-            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_STATUS', 'HTTP ' . $status, $showDetails);
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_STATUS', 'HTTP ' . $status, $showDetails);
         }
 
         $markdown = (string) $response->getBody();
 
         if (trim($markdown) === '') {
-            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_EMPTY', $markdownUrl, $showDetails);
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_EMPTY', $markdownUrl, $showDetails);
         }
 
-        return $this->markdownToHtml($markdown, $params, $siteHost, $showDetails);
+        [$html, $isOk] = $this->markdownToHtml($markdown, $params, $siteHost, $showDetails);
+
+        return ['html' => $html, 'ok' => $isOk, 'etag' => $response->getHeaderLine('ETag'), 'notModified' => false];
+    }
+
+    /**
+     * Result of a failed fetch: error message, not cacheable.
+     *
+     * @param   string  $languageKey  Language key of the short message.
+     * @param   string  $detail       Technical detail.
+     * @param   bool    $showDetails  Append the detail.
+     *
+     * @return  array{html: string, ok: bool, etag: string, notModified: bool}
+     */
+    private function failure(string $languageKey, string $detail, bool $showDetails): array
+    {
+        return [
+            'html'        => $this->errorHtml($languageKey, $detail, $showDetails),
+            'ok'          => false,
+            'etag'        => '',
+            'notModified' => false,
+        ];
+    }
+
+    /**
+     * Reads a cache entry (HTML, ETag, time of last check).
+     *
+     * @param   OutputController  $cache     Cache controller.
+     * @param   string            $cacheKey  Cache key.
+     *
+     * @return  array{html: string, etag: string, checked: int}|null  Null if missing or invalid.
+     */
+    private function readEntry(OutputController $cache, string $cacheKey): ?array
+    {
+        $data  = $cache->get($cacheKey);
+        $entry = \is_string($data) ? json_decode($data, true) : null;
+
+        if (
+            !\is_array($entry)
+            || !\is_string($entry['html'] ?? null)
+            || !\is_string($entry['etag'] ?? null)
+            || !\is_int($entry['checked'] ?? null)
+        ) {
+            return null;
+        }
+
+        return ['html' => $entry['html'], 'etag' => $entry['etag'], 'checked' => $entry['checked']];
+    }
+
+    /**
+     * Stores a cache entry, the time of the check is now.
+     *
+     * @param   OutputController  $cache     Cache controller.
+     * @param   string            $cacheKey  Cache key.
+     * @param   string            $html      Converted HTML.
+     * @param   string            $etag      ETag of the remote file ('' = none).
+     *
+     * @return  void
+     */
+    private function storeEntry(OutputController $cache, string $cacheKey, string $html, string $etag): void
+    {
+        $cache->store(json_encode(['html' => $html, 'etag' => $etag, 'checked' => time()]), $cacheKey);
+    }
+
+    /**
+     * Returns the cache time parameter in minutes (at least 1).
+     *
+     * @param   Registry  $params  Module parameters.
+     *
+     * @return  int
+     */
+    private function cacheLifetime(Registry $params): int
+    {
+        return max(1, (int) $params->get('cache_lifetime', self::CACHE_LIFETIME_DEFAULT));
+    }
+
+    /**
+     * Creates the output cache controller of the module's own cache group.
+     *
+     * Caching is forced on, so it works even when caching is off in the global configuration.
+     * Entries are kept longer than the cache time (freshness is checked by the helper),
+     * so the ETag is still available for the conditional request.
+     *
+     * @param   Registry  $params  Module parameters.
+     *
+     * @return  OutputController
+     */
+    private function cacheController(Registry $params): OutputController
+    {
+        /** @var OutputController $cache */
+        $cache = Factory::getContainer()
+            ->get(CacheControllerFactoryInterface::class)
+            ->createCacheController('output', [
+                'defaultgroup' => self::CACHE_GROUP,
+                'lifetime'     => max(self::CACHE_STORE_MINUTES, $this->cacheLifetime($params)),
+                'caching'      => true,
+            ]);
+
+        return $cache;
+    }
+
+    /**
+     * Cache key from URL, site host and all module parameters, so any change gives a new key.
+     *
+     * @param   string    $markdownUrl  URL of the remote markdown file.
+     * @param   Registry  $params       Module parameters.
+     * @param   string    $siteHost     Host of this Joomla site.
+     *
+     * @return  string
+     */
+    private function cacheKey(string $markdownUrl, Registry $params, string $siteHost): string
+    {
+        return md5($markdownUrl . '|' . $siteHost . '|' . $params->toString());
     }
 
     /**
@@ -109,16 +291,16 @@ class RemoteMarkdownHelper
      * @param   string    $siteHost     Host of this Joomla site.
      * @param   bool      $showDetails  Add technical details to error messages.
      *
-     * @return  string  HTML, or an error message on failure.
+     * @return  array{0: string, 1: bool}  HTML (or error message) and success flag.
      */
-    private function markdownToHtml(string $markdown, Registry $params, string $siteHost, bool $showDetails): string
+    private function markdownToHtml(string $markdown, Registry $params, string $siteHost, bool $showDetails): array
     {
         try {
             $converter = (new ConverterFactory())->create($params, $siteHost);
 
-            return $converter->convert($markdown)->getContent();
+            return [$converter->convert($markdown)->getContent(), true];
         } catch (CommonMarkException | ConfigurationExceptionInterface $e) {
-            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_CONVERT', $e->getMessage(), $showDetails);
+            return [$this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_CONVERT', $e->getMessage(), $showDetails), false];
         }
     }
 
