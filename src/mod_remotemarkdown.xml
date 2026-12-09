@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
   <name>mod_remotemarkdown</name>
-  <version>0.0.1</version>
+  <version>0.0.1.1</version>
   <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
   <creationDate>2026.12.09</creationDate>
@@ -23,24 +23,10 @@
   <config>
     <fields name="params">
       <fieldset name="basic">
-        <field
-          name="markdown_url"
-          type="url"
-          label="MOD_REMOTEMARKDOWN_FIELD_URL_LABEL"
-          description="MOD_REMOTEMARKDOWN_FIELD_URL_DESC"
-          filter="url"
-          validate="url"
-          required="true"
-        />
+        <field name="markdown_url" type="url" label="MOD_REMOTEMARKDOWN_FIELD_URL_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_URL_DESC" filter="url" validate="url" required="true"/>
       </fieldset>
       <fieldset name="advanced">
-        <field
-          name="layout"
-          type="modulelayout"
-          label="JFIELD_ALT_LAYOUT_LABEL"
-          class="form-select"
-          validate="moduleLayout"
-        />
+        <field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"/>
       </fieldset>
     </fields>
   </config>

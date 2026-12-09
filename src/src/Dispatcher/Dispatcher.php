@@ -39,7 +39,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $data['markdownUrl'] = $markdownUrl;
         $data['html']        = $this->getHelperFactory()
             ->getHelper('RemoteMarkdownHelper')
-            ->getHtml($markdownUrl);
+            ->getHtml($markdownUrl, (bool) $this->getApplication()->get('debug'));
 
         return $data;
     }

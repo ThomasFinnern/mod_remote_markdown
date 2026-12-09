@@ -11,6 +11,7 @@
 namespace Finnern\Module\RemoteMarkdown\Site\Helper;
 
 use Joomla\CMS\Language\Text;
+use Joomla\Http\HttpFactory;
 use League\CommonMark\Exception\CommonMarkException;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
@@ -24,57 +25,61 @@ use League\CommonMark\GithubFlavoredMarkdownConverter;
 class RemoteMarkdownHelper
 {
     /**
-     * Fixed sample text until the remote file is fetched (roadmap step 3).
+     * Timeout for fetching the remote file in seconds (becomes a parameter in step 4).
      */
-    private const string SAMPLE_MARKDOWN = <<<'MD'
-        ## Sample markdown (league/commonmark)
-
-        Text with **bold**, *italic*, ~~strikethrough~~ and `inline code`.
-
-        - List item one
-        - List item two
-          - nested item
-        - [ ] open task
-        - [x] done task
-
-        | Column A | Column B |
-        |----------|---------:|
-        | left     |    right |
-        | text     |       42 |
-
-        ```php
-        echo 'fenced code';
-        ```
-
-        > A blockquote.
-
-        Link: [Joomla](https://www.joomla.org/), autolink: https://commonmark.org/
-
-        Safety check, must be shown as text: <script>alert('x')</script>
-        and a blocked link: [click me](javascript:alert('x'))
-        MD;
+    private const int TIMEOUT = 10;
 
     /**
-     * Returns the HTML for the given markdown URL.
-     *
-     * Step 2: converts a fixed sample text, the URL is only displayed.
+     * Returns the HTML for the given markdown URL, or an error message.
      *
      * @param   string  $markdownUrl  URL of the remote markdown file.
+     * @param   bool    $showDetails  Add technical details to error messages (Joomla debug mode).
      *
      * @return  string  HTML output.
      */
-    public function getHtml(string $markdownUrl): string
+    public function getHtml(string $markdownUrl, bool $showDetails = false): string
     {
         if ($markdownUrl === '') {
             return '';
         }
 
-        $intro = '<p>' . Text::sprintf(
-            'MOD_REMOTEMARKDOWN_PLACEHOLDER',
-            htmlspecialchars($markdownUrl, ENT_QUOTES, 'UTF-8')
-        ) . '</p>';
+        if (!$this->isHttpUrl($markdownUrl)) {
+            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_SCHEME', $markdownUrl, $showDetails);
+        }
 
-        return $intro . $this->markdownToHtml(self::SAMPLE_MARKDOWN);
+        try {
+            $response = (new HttpFactory())->getHttp()->get($markdownUrl, [], self::TIMEOUT);
+        } catch (\Exception $e) {
+            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_REQUEST', $e->getMessage(), $showDetails);
+        }
+
+        $status = $response->getStatusCode();
+
+        if ($status !== 200) {
+            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_STATUS', 'HTTP ' . $status, $showDetails);
+        }
+
+        $markdown = (string) $response->getBody();
+
+        if (trim($markdown) === '') {
+            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_EMPTY', $markdownUrl, $showDetails);
+        }
+
+        return $this->markdownToHtml($markdown, $showDetails);
+    }
+
+    /**
+     * Checks that the URL uses http or https.
+     *
+     * @param   string  $url  URL to check.
+     *
+     * @return  bool
+     */
+    private function isHttpUrl(string $url): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        return $scheme === 'http' || $scheme === 'https';
     }
 
     /**
@@ -82,11 +87,12 @@ class RemoteMarkdownHelper
      *
      * Raw HTML in the markdown is escaped, unsafe links (javascript:, ...) are removed.
      *
-     * @param   string  $markdown  Markdown text.
+     * @param   string  $markdown     Markdown text.
+     * @param   bool    $showDetails  Add technical details to error messages.
      *
-     * @return  string  HTML, or an escaped error message on failure.
+     * @return  string  HTML, or an error message on failure.
      */
-    private function markdownToHtml(string $markdown): string
+    private function markdownToHtml(string $markdown, bool $showDetails): string
     {
         $converter = new GithubFlavoredMarkdownConverter([
             'html_input'         => 'escape',
@@ -96,10 +102,27 @@ class RemoteMarkdownHelper
         try {
             return $converter->convert($markdown)->getContent();
         } catch (CommonMarkException $e) {
-            return '<p>' . Text::sprintf(
-                'MOD_REMOTEMARKDOWN_CONVERT_ERROR',
-                htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8')
-            ) . '</p>';
+            return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_CONVERT', $e->getMessage(), $showDetails);
         }
+    }
+
+    /**
+     * Builds an error message, with escaped details only if requested.
+     *
+     * @param   string  $languageKey  Language key of the short message.
+     * @param   string  $detail       Technical detail (URL, HTTP status, exception text).
+     * @param   bool    $showDetails  Append the detail.
+     *
+     * @return  string  HTML paragraph.
+     */
+    private function errorHtml(string $languageKey, string $detail, bool $showDetails): string
+    {
+        $text = Text::_($languageKey);
+
+        if ($showDetails && $detail !== '') {
+            $text .= ' (' . htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') . ')';
+        }
+
+        return '<p class="mod-remotemarkdown__error">' . $text . '</p>';
     }
 }
