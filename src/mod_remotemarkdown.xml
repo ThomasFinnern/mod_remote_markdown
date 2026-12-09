@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
   <name>mod_remotemarkdown</name>
-  <version>0.0.4</version>
+  <version>0.0.5</version>
   <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
   <creationDate>2026.12.09</creationDate>
@@ -39,6 +39,14 @@
         <field name="soft_break" type="list" label="MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_DESC" default="newline" filter="word">
           <option value="newline">MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_NEWLINE</option>
           <option value="br">MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_BR</option>
+        </field>
+        <field name="heading_offset" type="list" label="MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_DESC" default="1" filter="integer">
+          <option value="0">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_0</option>
+          <option value="1">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_1</option>
+          <option value="2">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_2</option>
+          <option value="3">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_3</option>
+          <option value="4">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_4</option>
+          <option value="5">MOD_REMOTEMARKDOWN_FIELD_HEADING_OFFSET_5</option>
         </field>
       </fieldset>
       <fieldset name="extensions" label="MOD_REMOTEMARKDOWN_FIELDSET_EXTENSIONS">

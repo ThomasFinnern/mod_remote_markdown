@@ -13,8 +13,10 @@ namespace Finnern\Module\RemoteMarkdown\Site\Helper;
 use Joomla\Registry\Registry;
 use League\CommonMark\ConverterInterface;
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
+use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
@@ -89,7 +91,45 @@ class ConverterFactory
             $environment->addExtension(new DefaultAttributesExtension());
         }
 
+        $headingOffset = $this->headingOffset($params);
+
+        if ($headingOffset > 0) {
+            $environment->addEventListener(
+                DocumentParsedEvent::class,
+                fn (DocumentParsedEvent $event) => $this->shiftHeadings($event, $headingOffset)
+            );
+        }
+
         return new MarkdownConverter($environment);
+    }
+
+    /**
+     * Returns the heading offset parameter, limited to 0-5.
+     *
+     * @param   Registry  $params  Module parameters.
+     *
+     * @return  int
+     */
+    private function headingOffset(Registry $params): int
+    {
+        return max(0, min(5, (int) $params->get('heading_offset', 1)));
+    }
+
+    /**
+     * Moves all headings of the parsed document down by the offset, never deeper than h6.
+     *
+     * @param   DocumentParsedEvent  $event   Event with the parsed document.
+     * @param   int                  $offset  Number of levels.
+     *
+     * @return  void
+     */
+    private function shiftHeadings(DocumentParsedEvent $event, int $offset): void
+    {
+        foreach ($event->getDocument()->iterator() as $node) {
+            if ($node instanceof Heading) {
+                $node->setLevel(min(6, $node->getLevel() + $offset));
+            }
+        }
     }
 
     /**
