@@ -1,0 +1,20 @@
+<changelogs>
+	<!--
+		security: Any security issues that have been fixed
+		fix: Any bugs that have been fixed
+		language: This is for language changes
+		addition: Any new features added
+		change: Any changes
+		remove: Any features removed
+		note: Any extra information to inform the user
+	-->
+	<changelog>
+		<element>mod_remotemarkdown</element>
+		<type>module</type>
+		<version>0.0.1</version>
+		<date>2026-12-09</date>
+		<note>
+			<item>Initial scaffold of the Joomla 6 site module</item>
+		</note>
+	</changelog>
+</changelogs>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+  <name>mod_remotemarkdown</name>
+  <version>0.0.1</version>
+  <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
+  <author>Thomas Finnern</author>
+  <creationDate>2026.12.09</creationDate>
+  <copyright>(c) 2026-2026 Thomas Finnern</copyright>
+  <license>GNU General Public License version 2 or later; see LICENSE</license>
+  <authorEmail>mod_remotemarkdown@tomfinnern.de</authorEmail>
+  <authorUrl>www.tomfinnern.de</authorUrl>
+  <namespace path="src">Finnern\Module\RemoteMarkdown</namespace>
+  <files>
+    <folder module="mod_remotemarkdown">services</folder>
+    <folder>src</folder>
+    <folder>tmpl</folder>
+  </files>
+  <languages>
+    <language tag="en-GB">language/en-GB/mod_remotemarkdown.ini</language>
+    <language tag="en-GB">language/en-GB/mod_remotemarkdown.sys.ini</language>
+  </languages>
+  <config>
+    <fields name="params">
+      <fieldset name="basic">
+        <field
+          name="markdown_url"
+          type="url"
+          label="MOD_REMOTEMARKDOWN_FIELD_URL_LABEL"
+          description="MOD_REMOTEMARKDOWN_FIELD_URL_DESC"
+          filter="url"
+          validate="url"
+          required="true"
+        />
+      </fieldset>
+      <fieldset name="advanced">
+        <field
+          name="layout"
+          type="modulelayout"
+          label="JFIELD_ALT_LAYOUT_LABEL"
+          class="form-select"
+          validate="moduleLayout"
+        />
+      </fieldset>
+    </fields>
+  </config>
+  <changelogurl>https://raw.githubusercontent.com/ThomasFinnern/mod_remote_markdown/refs/heads/main/src/changelog.xml</changelogurl>
+  <updateservers>
+    <server type="extension" name="Remote Markdown Module Updates">https://raw.githubusercontent.com/ThomasFinnern/mod_remote_markdown/refs/heads/main/.update/mod_remotemarkdown_update.xml</server>
+  </updateservers>
+</extension>
