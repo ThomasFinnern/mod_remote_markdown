@@ -67,6 +67,8 @@ class RemoteMarkdownHelper
             return '';
         }
 
+        $markdownUrl = $this->toRawUrl($markdownUrl);
+
         if (!(bool) $params->get('cache_enabled', 1)) {
             return $this->fetchAndConvert($markdownUrl, $params, $siteHost, $showDetails, '')['html'];
         }
@@ -143,6 +145,28 @@ class RemoteMarkdownHelper
         [$html, $isOk] = $this->markdownToHtml($markdown, $params, $siteHost, $showDetails);
 
         return ['html' => $html, 'ok' => $isOk, 'etag' => $response->getHeaderLine('ETag'), 'notModified' => false];
+    }
+
+    /**
+     * Converts a GitHub file page URL into the URL of the raw file, other URLs are returned unchanged.
+     *
+     * https://github.com/{user}/{repo}/blob/{ref}/{path}
+     *   -> https://raw.githubusercontent.com/{user}/{repo}/{ref}/{path}
+     * Query (e.g. ?plain=1) and fragment of the page URL are dropped, the raw file does not use them.
+     *
+     * @param   string  $url  URL as entered in the module.
+     *
+     * @return  string
+     */
+    private function toRawUrl(string $url): string
+    {
+        $pattern = '#^https?://(?:www\.)?github\.com/([^/?\#]+)/([^/?\#]+)/blob/([^?\#]+)#i';
+
+        if (!preg_match($pattern, $url, $match)) {
+            return $url;
+        }
+
+        return 'https://raw.githubusercontent.com/' . $match[1] . '/' . $match[2] . '/' . $match[3];
     }
 
     /**

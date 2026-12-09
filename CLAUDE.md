@@ -63,10 +63,17 @@ Project to create a joomla 6.x module to display markdown files by given remote 
 5. [x] caching (Joomla cache, lifetime parameter)
        (own group mod_remotemarkdown, independent of global caching, HTML + ETag stored,
        If-None-Match after cache time, errors never cached)
-6. [ ] polish and release: CSS class, heading level, update server file, de-DE, first release,
-       github.com blob URL -> raw URL conversion
+6. [ ] polish and release, one sub-step at a time:
+   a. [ ] github.com blob URL -> raw.githubusercontent.com URL before fetch (cache key uses raw URL),
+          standard field "Module Class Suffix" (moduleclass_sfx)
+   b. [ ] heading offset parameter 0-5 (h1 -> h1+n, max h6), commonmark listener in ConverterFactory
+   c. [ ] documentation: README.md (usage, settings, caching/ETag), third-party licenses of vendor,
+          changelog.xml entries
+   d. [ ] update server file .update/mod_remotemarkdown_update.xml, build release, tag, GitHub release
+   Open questions: heading offset default (0 or 1), Joomla 5 support (needs PHP 8.3),
+   first version (0.1.0 or 1.0.0), who publishes (tag/push/GitHub release)
 7. [ ] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
        testData/relLinksFolders, decide target of .md links (see doc/relativeLinks_followingMdFiles.md)
 
 ## Current step
-Step 6.
+Step 6a.
