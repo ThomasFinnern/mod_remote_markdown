@@ -12,8 +12,9 @@ namespace Finnern\Module\RemoteMarkdown\Site\Helper;
 
 use Joomla\CMS\Language\Text;
 use Joomla\Http\HttpFactory;
+use Joomla\Registry\Registry;
 use League\CommonMark\Exception\CommonMarkException;
-use League\CommonMark\GithubFlavoredMarkdownConverter;
+use League\Config\Exception\ConfigurationExceptionInterface;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -25,19 +26,23 @@ use League\CommonMark\GithubFlavoredMarkdownConverter;
 class RemoteMarkdownHelper
 {
     /**
-     * Timeout for fetching the remote file in seconds (becomes a parameter in step 4).
+     * Allowed range and default of the timeout parameter in seconds.
      */
-    private const int TIMEOUT = 10;
+    private const int TIMEOUT_MIN     = 1;
+    private const int TIMEOUT_MAX     = 60;
+    private const int TIMEOUT_DEFAULT = 10;
 
     /**
      * Returns the HTML for the given markdown URL, or an error message.
      *
-     * @param   string  $markdownUrl  URL of the remote markdown file.
-     * @param   bool    $showDetails  Add technical details to error messages (Joomla debug mode).
+     * @param   string    $markdownUrl  URL of the remote markdown file.
+     * @param   Registry  $params       Module parameters (timeout, markdown options).
+     * @param   string    $siteHost     Host of this Joomla site (links to it are internal).
+     * @param   bool      $showDetails  Add technical details to error messages (Joomla debug mode).
      *
      * @return  string  HTML output.
      */
-    public function getHtml(string $markdownUrl, bool $showDetails = false): string
+    public function getHtml(string $markdownUrl, Registry $params, string $siteHost, bool $showDetails = false): string
     {
         if ($markdownUrl === '') {
             return '';
@@ -48,7 +53,7 @@ class RemoteMarkdownHelper
         }
 
         try {
-            $response = (new HttpFactory())->getHttp()->get($markdownUrl, [], self::TIMEOUT);
+            $response = (new HttpFactory())->getHttp()->get($markdownUrl, [], $this->timeout($params));
         } catch (\Exception $e) {
             return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_REQUEST', $e->getMessage(), $showDetails);
         }
@@ -65,7 +70,21 @@ class RemoteMarkdownHelper
             return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_EMPTY', $markdownUrl, $showDetails);
         }
 
-        return $this->markdownToHtml($markdown, $showDetails);
+        return $this->markdownToHtml($markdown, $params, $siteHost, $showDetails);
+    }
+
+    /**
+     * Returns the timeout parameter, limited to the allowed range.
+     *
+     * @param   Registry  $params  Module parameters.
+     *
+     * @return  int  Timeout in seconds.
+     */
+    private function timeout(Registry $params): int
+    {
+        $timeout = (int) $params->get('timeout', self::TIMEOUT_DEFAULT);
+
+        return max(self::TIMEOUT_MIN, min(self::TIMEOUT_MAX, $timeout));
     }
 
     /**
@@ -83,25 +102,22 @@ class RemoteMarkdownHelper
     }
 
     /**
-     * Converts markdown (GitHub flavoured) to HTML in safe mode.
+     * Converts markdown to HTML with the options from the module parameters.
      *
-     * Raw HTML in the markdown is escaped, unsafe links (javascript:, ...) are removed.
-     *
-     * @param   string  $markdown     Markdown text.
-     * @param   bool    $showDetails  Add technical details to error messages.
+     * @param   string    $markdown     Markdown text.
+     * @param   Registry  $params       Module parameters.
+     * @param   string    $siteHost     Host of this Joomla site.
+     * @param   bool      $showDetails  Add technical details to error messages.
      *
      * @return  string  HTML, or an error message on failure.
      */
-    private function markdownToHtml(string $markdown, bool $showDetails): string
+    private function markdownToHtml(string $markdown, Registry $params, string $siteHost, bool $showDetails): string
     {
-        $converter = new GithubFlavoredMarkdownConverter([
-            'html_input'         => 'escape',
-            'allow_unsafe_links' => false,
-        ]);
-
         try {
+            $converter = (new ConverterFactory())->create($params, $siteHost);
+
             return $converter->convert($markdown)->getContent();
-        } catch (CommonMarkException $e) {
+        } catch (CommonMarkException | ConfigurationExceptionInterface $e) {
             return $this->errorHtml('MOD_REMOTEMARKDOWN_ERROR_CONVERT', $e->getMessage(), $showDetails);
         }
     }

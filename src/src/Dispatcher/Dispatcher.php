@@ -13,6 +13,7 @@ namespace Finnern\Module\RemoteMarkdown\Site\Dispatcher;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
 use Joomla\CMS\Helper\HelperFactoryAwareInterface;
 use Joomla\CMS\Helper\HelperFactoryAwareTrait;
+use Joomla\CMS\Uri\Uri;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -39,7 +40,12 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $data['markdownUrl'] = $markdownUrl;
         $data['html']        = $this->getHelperFactory()
             ->getHelper('RemoteMarkdownHelper')
-            ->getHtml($markdownUrl, (bool) $this->getApplication()->get('debug'));
+            ->getHtml(
+                $markdownUrl,
+                $data['params'],
+                Uri::getInstance()->getHost(),
+                (bool) $this->getApplication()->get('debug')
+            );
 
         return $data;
     }

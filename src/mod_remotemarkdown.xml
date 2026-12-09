@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
   <name>mod_remotemarkdown</name>
-  <version>0.0.1.1</version>
+  <version>0.0.2</version>
   <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
   <creationDate>2026.12.09</creationDate>
@@ -25,8 +25,47 @@
       <fieldset name="basic">
         <field name="markdown_url" type="url" label="MOD_REMOTEMARKDOWN_FIELD_URL_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_URL_DESC" filter="url" validate="url" required="true"/>
       </fieldset>
+      <fieldset name="markdown" label="MOD_REMOTEMARKDOWN_FIELDSET_MARKDOWN">
+        <field name="markdown_flavor" type="list" label="MOD_REMOTEMARKDOWN_FIELD_FLAVOR_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_FLAVOR_DESC" default="gfm" filter="word">
+          <option value="gfm">MOD_REMOTEMARKDOWN_FIELD_FLAVOR_GFM</option>
+          <option value="commonmark">MOD_REMOTEMARKDOWN_FIELD_FLAVOR_COMMONMARK</option>
+        </field>
+        <field name="html_input" type="list" label="MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_DESC" default="escape" filter="word">
+          <option value="escape">MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_ESCAPE</option>
+          <option value="strip">MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_STRIP</option>
+          <option value="allow">MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_ALLOW</option>
+        </field>
+        <field name="html_input_warning" type="note" class="alert alert-warning" description="MOD_REMOTEMARKDOWN_FIELD_HTML_INPUT_WARNING" showon="html_input:allow"/>
+        <field name="soft_break" type="list" label="MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_DESC" default="newline" filter="word">
+          <option value="newline">MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_NEWLINE</option>
+          <option value="br">MOD_REMOTEMARKDOWN_FIELD_SOFT_BREAK_BR</option>
+        </field>
+      </fieldset>
+      <fieldset name="extensions" label="MOD_REMOTEMARKDOWN_FIELDSET_EXTENSIONS">
+        <field name="heading_anchors" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_HEADING_ANCHORS_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_HEADING_ANCHORS_DESC" default="1" filter="integer">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="footnotes" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_FOOTNOTES_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_FOOTNOTES_DESC" default="0" filter="integer">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="external_new_window" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NEW_WINDOW_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NEW_WINDOW_DESC" default="0" filter="integer">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="external_nofollow" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NOFOLLOW_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NOFOLLOW_DESC" default="0" filter="integer">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="bootstrap_classes" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_BOOTSTRAP_CLASSES_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_BOOTSTRAP_CLASSES_DESC" default="1" filter="integer">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+      </fieldset>
       <fieldset name="advanced">
         <field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"/>
+        <field name="timeout" type="number" label="MOD_REMOTEMARKDOWN_FIELD_TIMEOUT_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_TIMEOUT_DESC" default="10" min="1" max="60" step="1" filter="integer"/>
       </fieldset>
     </fields>
   </config>
