@@ -1,0 +1,17 @@
+{
+    "name": "finnern/mod_remotemarkdown",
+    "description": "Joomla 6 site module displaying a remote markdown file as HTML",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.3",
+        "league/commonmark": "^2.7"
+    },
+    "config": {
+        "vendor-dir": "src/vendor",
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}

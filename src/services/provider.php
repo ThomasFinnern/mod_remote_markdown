@@ -26,6 +26,9 @@ return new class () implements ServiceProviderInterface {
      */
     public function register(Container $container): void
     {
+        // Bundled libraries (league/commonmark and dependencies)
+        require_once \dirname(__DIR__) . '/vendor/autoload.php';
+
         $container->registerServiceProvider(new ModuleDispatcherFactory('\\Finnern\\Module\\RemoteMarkdown'));
         $container->registerServiceProvider(new HelperFactory('\\Finnern\\Module\\RemoteMarkdown\\Site\\Helper'));
         $container->registerServiceProvider(new Module());
