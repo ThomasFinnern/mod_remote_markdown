@@ -1,8 +1,8 @@
 task:buildExtension
 /type=module
-/srcRoot="../../mod_remote_markdown/src"
+/srcRoot="../../mod_remoteMarkdown/src"
    // /isNoRecursion=true
-/buildDir="../../mod_remote_markdown/.packages"
-/name=plg_content_remotemarkdown
-// /extension=plg_content_remotemarkdown
+/buildDir="../../mod_remoteMarkdown/.packages"
+/name=mod_remotemarkdown
+// /extension=mod_remotemarkdown
 /mani:isUpdateActCopyrightYear=true
