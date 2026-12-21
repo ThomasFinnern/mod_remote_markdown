@@ -6,6 +6,7 @@
  * @author         Thomas Finnern <InsideTheMachine.de>
  * @copyright  (c) 2026-2026 Thomas Finnern
  * @license        GNU General Public License version 2 or later; see LICENSE
+ * @since          0.1.0
  */
 
 namespace Finnern\Module\RemoteMarkdown\Site\Dispatcher;
@@ -21,6 +22,8 @@ use Joomla\CMS\Uri\Uri;
 
 /**
  * Dispatcher for mod_remotemarkdown: prepares the data for the layout.
+ *
+ * @since  0.1.0
  */
 class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareInterface
 {

@@ -6,6 +6,7 @@
  * @author         Thomas Finnern <InsideTheMachine.de>
  * @copyright  (c) 2026-2026 Thomas Finnern
  * @license        GNU General Public License version 2 or later; see LICENSE
+ * @since          0.1.0
  */
 
 \defined('_JEXEC') or die;

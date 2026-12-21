@@ -6,6 +6,7 @@
  * @author         Thomas Finnern <InsideTheMachine.de>
  * @copyright  (c) 2026-2026 Thomas Finnern
  * @license        GNU General Public License version 2 or later; see LICENSE
+ * @since          0.1.0
  */
 
 namespace Finnern\Module\RemoteMarkdown\Site\Helper;
@@ -35,6 +36,8 @@ use League\CommonMark\MarkdownConverter;
  *
  * Only extensions that are switched on are added, together with their configuration
  * (league/config rejects configuration of extensions that are not registered).
+ *
+ * @since  0.1.0
  */
 class ConverterFactory
 {

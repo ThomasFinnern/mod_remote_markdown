@@ -6,6 +6,7 @@
  * @author         Thomas Finnern <InsideTheMachine.de>
  * @copyright  (c) 2026-2026 Thomas Finnern
  * @license        GNU General Public License version 2 or later; see LICENSE
+ * @since          0.1.0
  */
 
 namespace Finnern\Module\RemoteMarkdown\Site\Helper;
@@ -25,6 +26,8 @@ use League\Config\Exception\ConfigurationExceptionInterface;
 
 /**
  * Helper for mod_remotemarkdown: turns a remote markdown file into HTML.
+ *
+ * @since  0.1.0
  */
 class RemoteMarkdownHelper
 {

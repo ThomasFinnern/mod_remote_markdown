@@ -12,7 +12,7 @@
 		<element>mod_remotemarkdown</element>
 		<type>module</type>
 		<version>0.1.0</version>
-		<date>2026-12-09</date>
+		<date>2026-12-21</date>
 		<note>
 			<item>First release of the Joomla 6 site module</item>
 			<item>Relative links and images inside the markdown file are not rewritten yet</item>
