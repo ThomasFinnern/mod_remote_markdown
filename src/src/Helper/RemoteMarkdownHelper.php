@@ -69,6 +69,7 @@ class RemoteMarkdownHelper
 
         $markdownUrl = $this->toRawUrl($markdownUrl);
 
+        // Direct convert on no cache active
         if (!(bool) $params->get('cache_enabled', 1)) {
             return $this->fetchAndConvert($markdownUrl, $params, $siteHost, $showDetails, '')['html'];
         }

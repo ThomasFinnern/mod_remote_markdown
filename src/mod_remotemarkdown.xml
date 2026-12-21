@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
   <name>mod_remotemarkdown</name>
-  <version>0.0.5</version>
+  <version>0.0.5.1</version>
   <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
-  <creationDate>2026.12.10</creationDate>
+  <creationDate>2026.12.21</creationDate>
   <copyright>(c) 2026-2026 Thomas Finnern</copyright>
   <license>GNU General Public License version 2 or later; see LICENSE</license>
   <authorEmail>mod_remotemarkdown@tomfinnern.de</authorEmail>

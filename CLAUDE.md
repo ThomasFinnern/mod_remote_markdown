@@ -51,8 +51,6 @@ Project to create a joomla 6.x module to display markdown files by given remote 
 
 
 
-
-
 ## Roadmap
 
 1. [x] general scaffolding module
@@ -73,8 +71,8 @@ Project to create a joomla 6.x module to display markdown files by given remote 
    Decided: first release is 0.1.0, Joomla 6 only. changelog.xml has one entry 0.1.0,
    add items to it for every change until the release.
    Open question: who publishes (tag/push/GitHub release)
-7. [ ] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
+7. [~] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
        testData/relLinksFolders, decide target of .md links (see doc/relativeLinks_followingMdFiles.md)
 
 ## Current step
-Step 6d.
+Step 6d. owner  of code actually reads code to learn it 
