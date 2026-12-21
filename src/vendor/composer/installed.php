@@ -3,7 +3,7 @@
         'name' => 'finnern/mod_remotemarkdown',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '54471c765bf4b1157dbead7496177a1aee5333b4',
+        'reference' => 'c7fe99dc728aac4f3f67491f6c8825e3abdc0f63',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'finnern/mod_remotemarkdown' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '54471c765bf4b1157dbead7496177a1aee5333b4',
+            'reference' => 'c7fe99dc728aac4f3f67491f6c8825e3abdc0f63',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../../',
             'aliases' => array(),

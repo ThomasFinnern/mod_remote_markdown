@@ -12,4 +12,14 @@ ECHO Path: %cd%
 
 ECHO --- composer install --no-dev -o
 Call composer install --no-dev -o
+
+REM Remove leftover files of the libraries (IDE and git helpers), the
+REM JED checker reports them as "Leftover file detected"
+ECHO --- remove leftover files in src\vendor
+for /r "src\vendor" %%F in (.phpstorm.meta.php .editorconfig .gitignore) do (
+    if exist "%%F" (
+        ECHO del "%%F"
+        del /q "%%F"
+    )
+)
 popd
