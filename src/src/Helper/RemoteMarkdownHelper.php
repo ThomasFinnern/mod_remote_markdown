@@ -50,6 +50,18 @@ class RemoteMarkdownHelper
     private const int CACHE_STORE_MINUTES = 10080;
 
     /**
+     * Content types that may contain markdown. Servers label markdown files differently and
+     * PHP scripts send text/html by default, so the content itself is checked too.
+     */
+    private const array MARKDOWN_CONTENT_TYPES = [
+        'text/markdown',
+        'text/x-markdown',
+        'text/plain',
+        'text/html',
+        'application/octet-stream',
+    ];
+
+    /**
      * Returns the HTML for the given markdown URL, or an error message.
      *
      * With cache on, the HTML is stored together with the ETag of the remote file. Within the
@@ -140,10 +152,20 @@ class RemoteMarkdownHelper
             return $this->failure('MOD_REMOTEMARKDOWN_ERROR_STATUS', 'HTTP ' . $status, $showDetails);
         }
 
+        $contentType = $response->getHeaderLine('Content-Type');
+
+        if (!$this->isAllowedContentType($contentType)) {
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_TYPE', $contentType, $showDetails);
+        }
+
         $markdown = (string) $response->getBody();
 
         if (trim($markdown) === '') {
             return $this->failure('MOD_REMOTEMARKDOWN_ERROR_EMPTY', $markdownUrl, $showDetails);
+        }
+
+        if (!$this->isMarkdownText($markdown)) {
+            return $this->failure('MOD_REMOTEMARKDOWN_ERROR_TYPE', $contentType, $showDetails);
         }
 
         [$html, $isOk] = $this->markdownToHtml($markdown, $params, $siteHost, $showDetails);
@@ -309,6 +331,41 @@ class RemoteMarkdownHelper
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
 
         return $scheme === 'http' || $scheme === 'https';
+    }
+
+    /**
+     * Checks that the content type may contain markdown, a missing header is accepted.
+     *
+     * @param   string  $contentType  Content-Type header, e.g. "text/plain; charset=utf-8".
+     *
+     * @return  bool
+     */
+    private function isAllowedContentType(string $contentType): bool
+    {
+        $mimeType = strtolower(trim(explode(';', $contentType)[0]));
+
+        return $mimeType === '' || \in_array($mimeType, self::MARKDOWN_CONTENT_TYPES, true);
+    }
+
+    /**
+     * Checks that the content is UTF-8 text and not a complete HTML page.
+     *
+     * Only the start of a page (doctype or html tag) counts as HTML page,
+     * because markdown may contain or start with other HTML tags.
+     *
+     * @param   string  $content  Content of the remote file.
+     *
+     * @return  bool
+     */
+    private function isMarkdownText(string $content): bool
+    {
+        // The u modifier makes preg_match fail on invalid UTF-8
+        if (str_contains($content, "\0") || preg_match('//u', $content) !== 1) {
+            return false;
+        }
+
+        // Optional byte order mark and whitespace before the tag
+        return preg_match('/^(?:\xEF\xBB\xBF)?\s*<(?:!doctype\s+html|html)\b/i', $content) !== 1;
     }
 
     /**

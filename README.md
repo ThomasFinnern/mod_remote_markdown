@@ -112,6 +112,17 @@ found or is not accessible."* With **Debug System** switched on in the Global
 Configuration, technical details are added, such as `HTTP 404` or
 `Could not resolve host`.
 
+### File type check
+
+Only text files are converted. *"The remote file is not a markdown file."* is shown when
+
+- the server sends another content type, such as an image, PDF or zip file. Accepted are
+  `text/markdown`, `text/x-markdown`, `text/plain`, `text/html`, `application/octet-stream`
+  or no content type, because servers label markdown files differently
+- the file is a complete HTML page (starts with `<!DOCTYPE html>` or `<html>`), such as a
+  login page. HTML tags inside the markdown are fine
+- the file is binary or not saved as UTF-8
+
 ## Security
 
 - Only embed files you trust: their content appears on your site.
