@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+  <update>
+    <name>Remote Markdown</name>
+    <description>Joomla 6 site module displaying a remote markdown (*.md) file as HTML</description>
+    <element>mod_remotemarkdown</element>
+    <type>module</type>
+    <client>site</client>
+    <version>0.1.0</version>
+    <infourl title="mod_remotemarkdown 0.1.0">https://github.com/ThomasFinnern/mod_remote_markdown/releases/tag/v0.1.0</infourl>
+    <downloads>
+      <downloadurl type="full" format="zip">https://github.com/ThomasFinnern/mod_remote_markdown/releases/download/v0.1.0/mod_remotemarkdown.0.1.0_20261221.zip</downloadurl>
+    </downloads>
+    <sha256>e89e3c0c3f2025f402eb6a55f65b03ea24924458a706f3bc0857ec43a439d17e</sha256>
+    <changelogurl>https://raw.githubusercontent.com/ThomasFinnern/mod_remote_markdown/refs/heads/main/src/changelog.xml</changelogurl>
+    <tags>
+      <tag>stable</tag>
+    </tags>
+    <maintainer>Thomas Finnern</maintainer>
+    <maintainerurl>https://github.com/ThomasFinnern</maintainerurl>
+    <targetplatform name="joomla" version="6.*"/>
+    <php_minimum>8.3</php_minimum>
+  </update>
+</updates>

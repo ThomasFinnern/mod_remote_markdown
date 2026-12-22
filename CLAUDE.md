@@ -25,11 +25,18 @@ Project to create a joomla 6.x module to display markdown files by given remote 
    3 levels deep, each links to all others; section 2 links must be kept, section 3 edge cases
 
 
-./doc/dev/plg_remoteMarkdown: 
-   Folder links to similar project plg_remoteMarkdown, which does a similar 
-   solution but as plugin. It should only be read and not changed. This 
-   is a general information. We want to use a better approach.
-   code style is for an older joomla version 
+## Sister project ..\plg_remoteMarkdown
+
+Both projects convert a markdown file from a remote URL to HTML in Joomla:
+- this repo: Joomla **module** mod_remotemarkdown (Joomla 6), shows one file in a module position
+- sister: Joomla **content plugin** plg_content_remotemarkdown (Joomla 5 and 6), replaces
+  `{remotemarkdown:https://.../file.md}` in articles; GitHub ThomasFinnern/plg_remote_markdown (branch master)
+
+- Read only from here, never change it (it has its own CLAUDE.md).
+- Shared: league/commonmark in `src/vendor`; keep `composer.lock` versions in step (if both are installed,
+  the first loaded autoloader wins). The plugin's `src/src/Helper/ConverterFactory.php` is a copy of this one:
+  mention changes here that the plugin should take over.
+- Same tooling: `.buildPHP` with `..\buildExtension`, JED checker, update server file in `.update/`.
 
 ## Conventions
 
