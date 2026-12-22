@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JED Checker – results and notes for the JED upload</title>
+<style>
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; color: #1f2328;
+       max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: #f0f2f4; padding: .1em .3em; border-radius: 4px; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: .3em .7em; text-align: left; }
+th { background: #f6f8fa; }
+hr { border: 0; border-top: 2px solid #d1d9e0; margin: 1.5em 0; }
+</style>
+</head>
+<body>
+<h2>JED Checker – results and notes for the JED upload</h2>
+<p>Results of the JED Checker (<code>com_jedchecker</code>) for <code>plg_content_remotemarkdown.0.3.0_20261221.zip</code>
+(release v0.3.0), checked on 2026-12-21 on the local sites <code>jed_checker5x</code> (Joomla 5) and <code>jed_checker6x</code> (Joomla 6).
+Run with the Claude Code skill <code>/jed_checker [5|6]</code> (<code>.claude/skills/jed_checker/</code>); raw results (JSON, screenshot) in
+<code>.packages/jed_checker/&lt;site&gt;/</code> (not in git).</p>
+<h2>1. Comment for the JED upload</h2>
+<p>Text to paste into the JED submission:</p>
+<hr />
+<p><strong>Note on JED Checker findings in <code>/vendor</code></strong></p>
+<p>All JED Checker errors and warnings for this package come from the folder <code>/vendor</code>. It holds third-party
+libraries, installed unchanged with Composer (<code>composer install --no-dev</code>). The plugin's own code (<code>services/</code>, <code>src/</code>)
+passes all checks: every file has the GPL header and the <code>_JEXEC</code> check.</p>
+<p>Bundled libraries (each package folder contains its original license file):</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>league/commonmark</td>
+<td>2.10.11</td>
+<td>BSD-3-Clause</td>
+</tr>
+<tr>
+<td>league/config</td>
+<td>1.2.0</td>
+<td>BSD-3-Clause</td>
+</tr>
+<tr>
+<td>nette/schema</td>
+<td>1.4.0</td>
+<td>BSD-3-Clause / GPL-2.0 / GPL-3.0</td>
+</tr>
+<tr>
+<td>nette/utils</td>
+<td>4.1.6</td>
+<td>BSD-3-Clause / GPL-2.0 / GPL-3.0</td>
+</tr>
+<tr>
+<td>dflydev/dot-access-data</td>
+<td>3.0.3</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>psr/event-dispatcher</td>
+<td>1.0.0</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>symfony/deprecation-contracts</td>
+<td>3.8.1</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>symfony/polyfill-php80</td>
+<td>1.43.0</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Composer autoloader (<code>vendor/composer</code>)</td>
+<td>–</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>All of these licenses are GPL-compatible.</p>
+<ol>
+<li><strong>&quot;PHP Headers missing GPL License Notice&quot; (400 errors):</strong> the library files keep their original MIT/BSD headers,
+as their licenses require. Adding GPL headers would mean changing third-party files.</li>
+<li><strong>&quot;JAMSS&quot; (31–32 warnings):</strong> false positives. The patterns found are normal code: <code>assert(...)</code>, <code>strtr(...)</code>,
+<code>assertInstanceOf(...)</code>, hex escapes in string constants (e.g. the UTF-8 BOM <code>&quot;\xEF\xBB\xBF&quot;</code> or whitespace
+character lists), and <code>$GLOBALS</code> in Composer's standard <code>autoload_real.php</code>. None of it is encoded or obfuscated code.</li>
+<li><strong>&quot;PHP Compatibility&quot; (4 errors, JED Checker for Joomla 6):</strong> false positives. The check reports <code>split</code> as
+&quot;removed in PHP 7.0&quot;. The places found are class methods with the same name (<code>TableParser::split()</code> in
+league/commonmark, <code>Strings::split()</code> in nette/utils), not the removed global PHP function <code>split()</code>. The plugin
+requires PHP 8.3 and runs on it.</li>
+<li><strong>&quot;Joomla Framework&quot; (3 infos):</strong> <code>print_r(..., true)</code> / <code>var_export(..., true)</code> in league/config, nette/schema and
+nette/utils return their text for error messages; nothing is printed.</li>
+</ol>
+<h2>Notes</h2>
+<p>False positive:</p>
+<ul>
+<li>The PHP Compatibility rule matches names, not calls: any method named like a removed PHP function (<code>split</code>, <code>ereg</code>, ...)
+is reported.</li>
+<li>JAMSS pattern #17 (&quot;multiple encoded, most probably obfuscated code&quot;) fires on <code>assert</code>, <code>strtr</code> and similar names;
+pattern #21 on two or more hex/octal escapes in a string.</li>
+</ul>
+
+</body>
+</html>
