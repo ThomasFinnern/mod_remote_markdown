@@ -23,7 +23,8 @@ This installs on a **local test site only**. The module supports Joomla 6 only (
   In `cmd /c` a batch in the current folder is **not** found without `.\` (NoDefaultCurrentDirectoryInExePath):
   use `call .\phpPath.bat` from the `cli` folder.
 - The Joomla console is `<site>\cli\joomla.php`; install with `extension:install --path="<zip>"`. The manifest is
-  `method="upgrade"`, so a newer build installs over an existing one, keeping the module instances and their settings.
+  `method="upgrade"`, so a version with higher first three digits installs over an existing one, keeping the module
+  instances and their settings. Otherwise ask for an uninstall first (step 3).
 - `.packages` is a normal folder here: the path is `d:\Entwickl\2026\_gitHub\mod_remoteMarkdown\.packages\<zip>`.
 - The files go to `<site>\modules\mod_remotemarkdown`.
 - Installing a module only registers the extension; it creates **no module instance**. To see output, the user must
@@ -59,6 +60,12 @@ cmd /c 'cd /d E:\wamp64\www\joomla6x\cli && call .\phpPath.bat >nul && php.exe j
 ```
 
 Note whether the module is installed, its extension ID, version and enabled state.
+
+Compare the first three digits of the version (`major.minor.patch`) of the zip with the installed version:
+- Not installed, or the zip is **higher** (e.g. `0.1.0` → `0.2.0`): go on with step 4.
+- **Same or lower** (e.g. `0.1.1.3` → `0.1.1.4`, `0.2.0` → `0.1.1.3`): **stop and ask the user** whether to uninstall
+  first. Say that this deletes all module instances and their settings (markdown URLs). Only after a yes:
+  `php.exe joomla.php extension:remove <id> --no-interaction` (same `cmd /c` pattern), then step 4.
 
 ## 4. Install
 

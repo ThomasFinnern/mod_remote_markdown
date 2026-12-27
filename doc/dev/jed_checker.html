@@ -17,17 +17,17 @@ hr { border: 0; border-top: 2px solid #d1d9e0; margin: 1.5em 0; }
 </head>
 <body>
 <h2>JED Checker – results and notes for the JED upload</h2>
-<p>Results of the JED Checker (<code>com_jedchecker</code>) for <code>plg_content_remotemarkdown.0.3.0_20261221.zip</code>
-(release v0.3.0), checked on 2026-12-21 on the local sites <code>jed_checker5x</code> (Joomla 5) and <code>jed_checker6x</code> (Joomla 6).
-Run with the Claude Code skill <code>/jed_checker [5|6]</code> (<code>.claude/skills/jed_checker/</code>); raw results (JSON, screenshot) in
+<p>Results of the JED Checker (<code>com_jedchecker</code>) for <code>mod_remotemarkdown.0.2.0_20261227.zip</code>
+(release build 0.2.0), checked on 2026-12-27 on the local site <code>jed_checker6x</code> (Joomla 6; the module supports Joomla 6 only).
+Run with the Claude Code skill <code>/jed_checker</code> (<code>.claude/skills/jed_checker/</code>); raw results (JSON, screenshot) in
 <code>.packages/jed_checker/&lt;site&gt;/</code> (not in git).</p>
 <h2>1. Comment for the JED upload</h2>
 <p>Text to paste into the JED submission:</p>
 <hr />
 <p><strong>Note on JED Checker findings in <code>/vendor</code></strong></p>
-<p>All JED Checker errors and warnings for this package come from the folder <code>/vendor</code>. It holds third-party
-libraries, installed unchanged with Composer (<code>composer install --no-dev</code>). The plugin's own code (<code>services/</code>, <code>src/</code>)
-passes all checks: every file has the GPL header and the <code>_JEXEC</code> check.</p>
+<p>All JED Checker errors and all warnings but one for this package come from the folder <code>/vendor</code>. It holds third-party
+libraries, installed unchanged with Composer (<code>composer install --no-dev</code>). The module's own code (<code>services/</code>, <code>src/</code>,
+<code>tmpl/</code>) has no errors: every file has the GPL header and the <code>_JEXEC</code> check. Its one warning is a false positive (see 2).</p>
 <p>Bundled libraries (each package folder contains its original license file):</p>
 <table>
 <thead>
@@ -89,12 +89,14 @@ passes all checks: every file has the GPL header and the <code>_JEXEC</code> che
 <ol>
 <li><strong>&quot;PHP Headers missing GPL License Notice&quot; (400 errors):</strong> the library files keep their original MIT/BSD headers,
 as their licenses require. Adding GPL headers would mean changing third-party files.</li>
-<li><strong>&quot;JAMSS&quot; (31–32 warnings):</strong> false positives. The patterns found are normal code: <code>assert(...)</code>, <code>strtr(...)</code>,
+<li><strong>&quot;JAMSS&quot; (33 warnings):</strong> false positives. The patterns found are normal code: <code>assert(...)</code>, <code>strtr(...)</code>,
 <code>assertInstanceOf(...)</code>, hex escapes in string constants (e.g. the UTF-8 BOM <code>&quot;\xEF\xBB\xBF&quot;</code> or whitespace
-character lists), and <code>$GLOBALS</code> in Composer's standard <code>autoload_real.php</code>. None of it is encoded or obfuscated code.</li>
-<li><strong>&quot;PHP Compatibility&quot; (4 errors, JED Checker for Joomla 6):</strong> false positives. The check reports <code>split</code> as
+character lists), and <code>$GLOBALS</code> in Composer's standard <code>autoload_real.php</code>. None of it is encoded or obfuscated code.
+One of them is in the module's own code: <code>src/Helper/RemoteFile.php</code> checks for the UTF-8 BOM (<code>\xEF\xBB\xBF</code>) at the
+start of the remote file.</li>
+<li><strong>&quot;PHP Compatibility&quot; (4 errors):</strong> false positives. The check reports <code>split</code> as
 &quot;removed in PHP 7.0&quot;. The places found are class methods with the same name (<code>TableParser::split()</code> in
-league/commonmark, <code>Strings::split()</code> in nette/utils), not the removed global PHP function <code>split()</code>. The plugin
+league/commonmark, <code>Strings::split()</code> in nette/utils), not the removed global PHP function <code>split()</code>. The module
 requires PHP 8.3 and runs on it.</li>
 <li><strong>&quot;Joomla Framework&quot; (3 infos):</strong> <code>print_r(..., true)</code> / <code>var_export(..., true)</code> in league/config, nette/schema and
 nette/utils return their text for error messages; nothing is printed.</li>
@@ -106,6 +108,7 @@ nette/utils return their text for error messages; nothing is printed.</li>
 is reported.</li>
 <li>JAMSS pattern #17 (&quot;multiple encoded, most probably obfuscated code&quot;) fires on <code>assert</code>, <code>strtr</code> and similar names;
 pattern #21 on two or more hex/octal escapes in a string.</li>
+<li>The Language files rule reports <code>MOD_REMOTEMARKDOWN_NO_URL</code> as unknown key (info), but it is in <code>language/en-GB/mod_remotemarkdown.ini</code>.</li>
 </ul>
 
 </body>

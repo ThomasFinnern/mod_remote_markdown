@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
   <name>mod_remotemarkdown</name>
-  <version>0.1.1.2</version>
+  <version>0.1.1.3</version>
   <description>MOD_REMOTEMARKDOWN_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
   <creationDate>2026.12.27</creationDate>
