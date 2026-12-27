@@ -11,11 +11,15 @@
 	<changelog>
 		<element>mod_remotemarkdown</element>
 		<type>module</type>
-		<version>0.1.1</version>
-		<date>2026-12-22</date>
+		<version>0.2.0</version>
+		<date>2026-12-27</date>
 		<addition>
 			<item>Files that are not markdown (HTML pages, images, PDF and other binary files) show an error message</item>
 		</addition>
+		<change>
+			<item>URLs without a valid host name show the message for invalid URLs</item>
+			<item>Internal: loading and caching moved into the own classes RemoteFile and HtmlCache, PHPUnit tests added</item>
+		</change>
 	</changelog>
 	<changelog>
 		<element>mod_remotemarkdown</element>
