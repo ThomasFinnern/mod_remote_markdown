@@ -13,6 +13,9 @@
 		<type>module</type>
 		<version>0.2.0</version>
 		<date>2026-12-27</date>
+		<fix>
+			<item>Fatal error "Cannot declare class ComposerAutoloaderInit..." when the plugin plg_content_remotemarkdown is installed too</item>
+		</fix>
 		<addition>
 			<item>Files that are not markdown (HTML pages, images, PDF and other binary files) show an error message</item>
 		</addition>

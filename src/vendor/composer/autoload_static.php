@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit8db259964d942f26121cc547a2ea7176
+class ComposerStaticInitmod_remotemarkdown
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -477,9 +477,9 @@ class ComposerStaticInit8db259964d942f26121cc547a2ea7176
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit8db259964d942f26121cc547a2ea7176::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit8db259964d942f26121cc547a2ea7176::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit8db259964d942f26121cc547a2ea7176::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitmod_remotemarkdown::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitmod_remotemarkdown::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitmod_remotemarkdown::$classMap;
 
         }, null, ClassLoader::class);
     }
