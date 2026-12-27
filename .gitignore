@@ -16,3 +16,7 @@
 .idea
 
 # --- claude ---------------
+
+# --- tests -----------------
+tests/vendor/
+tests/.phpunit.cache/

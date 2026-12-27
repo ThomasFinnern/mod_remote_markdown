@@ -21,6 +21,9 @@ Project to create a joomla 6.x module to display markdown files by given remote 
    - relativeLinks_followingMdFiles.md: why browsing linked .md files fits a component better
 ./doc/dev: Developer documentation 
 
+./tests: PHPUnit tests of the helpers without Joomla, own composer.json and vendor (vendor not in git)
+   - run: tests/vendor/bin/phpunit -c tests/phpunit.xml
+
 ./testData/relLinksFolders: md files in 3 parallel trees (folderA, folderB, "folder C" with spaces),
    3 levels deep, each links to all others; section 2 links must be kept, section 3 edge cases
 

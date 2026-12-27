@@ -156,12 +156,14 @@ composer.json, composer.lock bundled libraries, installed into src/vendor
 .buildPHP/                   build scripts
 doc/                         documentation
 testData/                    markdown files for tests (relative links)
+tests/                       PHPUnit tests (not part of the zip)
 ```
 
 - `.buildPHP\composer_install.bat`: installs the locked libraries into `src/vendor`
   (needed after changes to `composer.json` / `composer.lock`).
 - `.buildPHP\build__step.bat`: builds the installable zip into `.packages/`
   (uses the separate buildExtension tool in a sibling folder `../buildExtension`).
+- Tests: `cd tests`, once `composer install`, then `composer test`. No Joomla site or network needed.
 
 ## Third-party libraries
 

@@ -21,8 +21,7 @@ Arguments: `$ARGUMENTS`. Argument 1 is the version mode (default `-d`). There is
 - `build__develop.bat`, `build__step.bat`, `build__fix.bat`, `build__release.bat` are wrappers for `build.bat -d|-s|-f|-r`.
 - `src/vendor` (league/commonmark and dependencies) is committed and shipped as it is: the build does **not** run composer.
   `.buildPHP/composer_install.bat` (`composer install --no-dev -o`) refreshes it from `composer.lock`.
-- Tests: there is no `tests/` folder yet (PHPUnit is planned in roadmap step 7). When it exists, it is not in the
-  manifest and never part of the zip.
+- `tests/` (PHPUnit, own `tests/composer.json` and `tests/vendor`) is not in the manifest and never part of the zip.
 
 Version mode. The option files are in `..\buildExtension\src\options_version_tsk\`. Format `major.minor.patch.build`.
 
@@ -62,9 +61,8 @@ Dates and years, in every mode (`-d` included):
    ask whether to run `.buildPHP\composer_install.bat` first.
    The plugin `..\plg_remoteMarkdown` bundles the same libraries; if its `composer.lock` has other versions, mention it
    (when both are installed, the first loaded autoloader wins).
-3. Tests: if `tests/phpunit.xml` exists, run `tests/vendor/bin/phpunit -c tests/phpunit.xml`
+3. Run the tests: `tests/vendor/bin/phpunit -c tests/phpunit.xml`
    (if `tests/vendor` is missing: `cd tests && composer install`). If a test fails, **stop** and report it.
-   If there is no `tests/` folder, say "no tests yet" and go on.
 4. Read `<version>` in `src/mod_remotemarkdown.xml` and the topmost `<version>` in `src/changelog.xml`. If the changelog
    has no entry for the version being built (for `-f`/`-r`/`-m` the expected new one), warn the user (informational).
 5. Note the newest file in `.packages/` (`ls -t .packages | head -1`).
