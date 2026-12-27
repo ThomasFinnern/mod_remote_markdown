@@ -1,11 +1,11 @@
+![Remote Markdown icon](https://github.com/ThomasFinnern/mod_remote_markdown/blob/main/.iconJed/togther.03.svg?raw=true)
+
 # Remote Markdown (mod_remotemarkdown)
 
 Joomla 6 site module that displays a remote markdown (`*.md`) file as HTML.
 Enter the URL of the file, for example the `README.md` of a GitHub repository,
 and the module fetches it, converts it and shows it in any module position.
 Changes to the file appear on the site automatically after the cache time.
-
-![Screenshot of the module](https://github.com/ThomasFinnern/mod_remote_markdown/blob/main/doc/images/screenshot.png?raw=true)
 
 ## Features
 
