@@ -10,8 +10,8 @@ Project to create a joomla 6.x module to display markdown files by given remote 
    - src/Dispatcher/Dispatcher.php: layout data (url, html), passes params, site host, debug flag
    - src/Helper/RemoteMarkdownHelper.php: flow (cache, load, convert), error messages
    - src/Helper/RemoteFile.php: load (Joomla\Http\HttpFactory), URL, GitHub raw URL, file type checks
-   - src/Helper/HtmlCache.php: cache of HTML + ETag
-   - src/Helper/UrlResolver.php: relative link + URL of the file -> absolute URL (pure PHP, not used yet, step 7)
+   - src/Helper/HtmlCache.php: cache of HTML + ETag; increase HTML_VERSION when the generated HTML changes
+   - src/Helper/UrlResolver.php: relative link + URL of the file -> absolute URL (pure PHP), used by ConverterFactory
    - src/Helper/ConverterFactory.php: builds league/commonmark converter from module params
    - tmpl/default.php, language/en-GB/*.ini
    - vendor/: league/commonmark and dependencies, committed to git (do not ignore)

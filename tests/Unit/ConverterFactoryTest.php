@@ -11,14 +11,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class ConverterFactoryTest extends TestCase
 {
+    private const string RAW = 'https://raw.githubusercontent.com/user/repo/main';
+
     /**
      * Converts markdown with the given options.
      *
      * @param array<string, int|string> $options
      */
-    private function convert(string $markdown, array $options = []): string
+    private function convert(string $markdown, array $options = [], string $baseUrl = ''): string
     {
-        $converter = (new ConverterFactory())->create(new Registry($options), 'example.org');
+        $converter = (new ConverterFactory())->create(new Registry($options), 'example.org', $baseUrl);
 
         return trim($converter->convert($markdown)->getContent());
     }
@@ -100,5 +102,85 @@ final class ConverterFactoryTest extends TestCase
 
         $this->assertStringContainsString('target="_blank"', $this->convert('[x](https://other.org/)', $options));
         $this->assertStringNotContainsString('target="_blank"', $this->convert('[x](https://example.org/)', $options));
+    }
+
+    public function testRelativeImageAndLinkBecomeAbsolute(): void
+    {
+        $base = self::RAW . '/docs/a.md';
+
+        $this->assertStringContainsString(
+            'src="' . self::RAW . '/docs/images/x.png"',
+            $this->convert('![x](images/x.png)', [], $base)
+        );
+        $this->assertStringContainsString('href="' . self::RAW . '/b.md#c"', $this->convert('[x](../b.md#c)', [], $base));
+    }
+
+    public function testRelativeLinkKeptWithoutBaseUrl(): void
+    {
+        $this->assertStringContainsString('href="b.md"', $this->convert('[x](b.md)'));
+    }
+
+    public function testRelativeLinkCountsAsExternalLink(): void
+    {
+        $html = $this->convert('[x](b.md)', ['external_new_window' => 1], self::RAW . '/a.md');
+
+        $this->assertStringContainsString('target="_blank"', $html);
+    }
+
+    public function testUnsafeLinkBlockedWithBaseUrl(): void
+    {
+        $this->assertStringNotContainsString('javascript:', $this->convert('[x](javascript:alert(1))', [], self::RAW . '/a.md'));
+    }
+
+    /**
+     * Section 2 of the test file: external links, anchors, code ... must be the same with and without base URL.
+     */
+    public function testOtherLinksOfTestFileAreKept(): void
+    {
+        $section = $this->testFileSection('## 2.', '## 3.');
+
+        $this->assertStringContainsString('subA2/fileA2.md', $section);
+        $this->assertSame($this->convert($section), $this->convert($section, [], self::RAW . '/folder%20C/file%20C1.md'));
+    }
+
+    /**
+     * Section 3 of the test file: relative links with anchor, query, title, spaces ...
+     */
+    public function testEdgeCasesOfTestFile(): void
+    {
+        $html = $this->convert($this->testFileSection('## 3.', null), [], self::RAW . '/folder%20C/file%20C1.md');
+
+        preg_match_all('/<(?:a|img)[^>]* (?:href|src)="([^"]*)"/', $html, $match);
+
+        $folder = self::RAW . '/folder%20C/';
+        $fileC3 = $folder . 'sub%20C2/sub%20C3/file%20C3.md';
+
+        $this->assertSame([
+            $fileC3 . '#2-typical-links-must-be-kept',
+            self::RAW . '/root.md',
+            self::RAW . '/root.md?raw=true',
+            $fileC3,
+            $fileC3,
+            $folder . 'sub%20C2/sub%20C3/',
+            $folder . 'files/sample.pdf',
+            $folder . 'images/pic.png',
+            self::RAW . '/images/pic.png',
+            self::RAW . '/doc/readme.md',
+            $fileC3,
+            $folder . 'my%20file.md',
+        ], $match[1]);
+    }
+
+    /**
+     * Part of testData 'file C1.md' from one heading to the next (null = end of the file).
+     */
+    private function testFileSection(string $from, ?string $to): string
+    {
+        $file  = \dirname(__DIR__, 2) . '/testData/relLinksFolders/folder C/file C1.md';
+        $text  = (string) file_get_contents($file);
+        $start = (int) strpos($text, "\n" . $from);
+        $end   = $to === null ? \strlen($text) : (int) strpos($text, "\n" . $to);
+
+        return substr($text, $start, $end - $start);
     }
 }

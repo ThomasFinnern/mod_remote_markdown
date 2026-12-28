@@ -109,7 +109,7 @@ class RemoteMarkdownHelper
             return $this->failure($file['error'], $file['detail'], $showDetails);
         }
 
-        [$html, $isOk] = $this->markdownToHtml($file['markdown'], $params, $siteHost, $showDetails);
+        [$html, $isOk] = $this->markdownToHtml($file['markdown'], $file['url'], $params, $siteHost, $showDetails);
 
         return ['html' => $html, 'ok' => $isOk, 'etag' => $file['etag'], 'notModified' => false];
     }
@@ -137,16 +137,22 @@ class RemoteMarkdownHelper
      * Converts markdown to HTML with the options from the module parameters.
      *
      * @param   string    $markdown     Markdown text.
+     * @param   string    $baseUrl      URL of the loaded file, base for relative links.
      * @param   Registry  $params       Module parameters.
      * @param   string    $siteHost     Host of this Joomla site.
      * @param   bool      $showDetails  Add technical details to error messages.
      *
      * @return  array{0: string, 1: bool}  HTML (or error message) and success flag.
      */
-    private function markdownToHtml(string $markdown, Registry $params, string $siteHost, bool $showDetails): array
-    {
+    private function markdownToHtml(
+        string $markdown,
+        string $baseUrl,
+        Registry $params,
+        string $siteHost,
+        bool $showDetails
+    ): array {
         try {
-            $converter = (new ConverterFactory())->create($params, $siteHost);
+            $converter = (new ConverterFactory())->create($params, $siteHost, $baseUrl);
 
             return [$converter->convert($markdown)->getContent(), true];
         } catch (CommonMarkException | ConfigurationExceptionInterface $e) {

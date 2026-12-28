@@ -42,6 +42,12 @@ class HtmlCache
     private const int STORE_MINUTES = 10080;
 
     /**
+     * Version of the generated HTML, part of the cache key. Increase it when the conversion changes:
+     * otherwise old HTML is used as long as the remote file is unchanged (304 Not Modified).
+     */
+    private const int HTML_VERSION = 2;
+
+    /**
      * Cache time in minutes (at least 1).
      */
     private int $lifetime;
@@ -71,7 +77,7 @@ class HtmlCache
     }
 
     /**
-     * Cache key from URL, site host and all module parameters, so any change gives a new key.
+     * Cache key from HTML version, URL, site host and all module parameters, so any change gives a new key.
      *
      * @param   string  $url       URL of the remote file (raw URL).
      * @param   string  $siteHost  Host of this Joomla site.
@@ -81,7 +87,7 @@ class HtmlCache
      */
     public static function key(string $url, string $siteHost, string $options): string
     {
-        return md5($url . '|' . $siteHost . '|' . $options);
+        return md5(self::HTML_VERSION . '|' . $url . '|' . $siteHost . '|' . $options);
     }
 
     /**

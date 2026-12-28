@@ -19,6 +19,7 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
@@ -46,10 +47,11 @@ class ConverterFactory
      *
      * @param   Registry  $params    Module parameters.
      * @param   string    $siteHost  Host of this Joomla site (links to it are internal).
+     * @param   string    $baseUrl   URL of the markdown file, base for relative links ('' = keep them).
      *
      * @return  ConverterInterface
      */
-    public function create(Registry $params, string $siteHost): ConverterInterface
+    public function create(Registry $params, string $siteHost, string $baseUrl = ''): ConverterInterface
     {
         $isGfm       = $params->get('markdown_flavor', 'gfm') === 'gfm';
         $hasAnchors  = (bool) $params->get('heading_anchors', 1);
@@ -94,6 +96,16 @@ class ConverterFactory
             $environment->addExtension(new DefaultAttributesExtension());
         }
 
+        if ($baseUrl !== '') {
+            $resolver = new UrlResolver($baseUrl);
+
+            // Default priority 0: runs before the external link extension (-50), so it sees the absolute URLs
+            $environment->addEventListener(
+                DocumentParsedEvent::class,
+                fn (DocumentParsedEvent $event) => $this->resolveLinks($event, $resolver)
+            );
+        }
+
         $headingOffset = $this->headingOffset($params);
 
         if ($headingOffset > 0) {
@@ -131,6 +143,25 @@ class ConverterFactory
         foreach ($event->getDocument()->iterator() as $node) {
             if ($node instanceof Heading) {
                 $node->setLevel(min(6, $node->getLevel() + $offset));
+            }
+        }
+    }
+
+    /**
+     * Changes relative links and images of the parsed document to absolute URLs.
+     *
+     * Links in raw HTML and in code are no link nodes, they stay as they are.
+     *
+     * @param   DocumentParsedEvent  $event     Event with the parsed document.
+     * @param   UrlResolver          $resolver  Resolver with the URL of the markdown file.
+     *
+     * @return  void
+     */
+    private function resolveLinks(DocumentParsedEvent $event, UrlResolver $resolver): void
+    {
+        foreach ($event->getDocument()->iterator() as $node) {
+            if ($node instanceof Link || $node instanceof Image) {
+                $node->setUrl($resolver->resolve($node->getUrl()));
             }
         }
     }
