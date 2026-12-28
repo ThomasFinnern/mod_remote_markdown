@@ -63,6 +63,7 @@ class ConverterFactory
 
         if ($hasAnchors) {
             $config['heading_permalink'] = $this->headingPermalinkConfig();
+            $config['slug_normalizer']   = ['instance' => new GitHubSlugNormalizer()];
         }
 
         if ($hasExternal) {

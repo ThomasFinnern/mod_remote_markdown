@@ -12,6 +12,8 @@ Changes to the file appear on the site automatically after the cache time.
 - Markdown conversion with [league/commonmark](https://commonmark.thephpleague.com/):
   GitHub flavoured (tables, task lists, strikethrough, autolinks) or strict CommonMark
 - GitHub file page links (`github.com/.../blob/...`) are accepted and converted to the raw file
+- Relative links and images in the file work: images are shown, links to other markdown files
+  open the formatted page on GitHub
 - Safe by default: raw HTML in the file is shown as text, `javascript:` links are removed
 - Heading offset, so `# Title` fits below the page and module headings
 - Heading IDs for `#section` links, footnotes, options for external links
@@ -68,6 +70,7 @@ Only `http://` and `https://` URLs are accepted.
 |---|---|---|
 | Heading IDs | Yes | Adds an ID to each heading, so `#installation` links jump to it (IDs like on GitHub) |
 | Footnotes | No | Supports footnotes like `[^1]` |
+| Links to Markdown Files | GitHub page | Target of relative links to other markdown files on GitHub: formatted page or raw file (plain text), see [Relative links and images](#relative-links-and-images) |
 | External Links in New Tab | No | Links to other sites open in a new tab (`rel="noopener noreferrer"`) |
 | External Links nofollow | No | Adds `rel="nofollow"` to links to other sites |
 | Bootstrap Classes | Yes | `table table-striped` for tables, `blockquote` for blockquotes, `img-fluid` for images |
@@ -83,6 +86,23 @@ Links to the host of your own Joomla site are treated as internal.
 | Timeout (Seconds) | 10 | Maximum time to wait for the remote file, 1 – 60 |
 | Cache | Yes | Stores the converted HTML |
 | Cache Time (Minutes) | 60 | How long the stored HTML is used without asking the remote server |
+
+## Relative links and images
+
+Relative links such as `docs/install.md` or `../images/logo.png` are resolved from the location of
+the markdown file and changed to full URLs.
+
+| Relative link to | File on GitHub | File on another server |
+|---|---|---|
+| Image shown in the text, PDF and other files | the file itself | the file itself |
+| Markdown file, name without extension (`LICENSE`) | GitHub page, or raw file (setting *Links to Markdown Files*) | the file itself |
+| Folder (`docs/`) | GitHub page of the folder | the folder URL |
+
+- Links starting with `/` begin at the top of the repository on GitHub, on other servers at the host.
+- Full URLs, `#section` links, `mailto:` and links inside code are not changed.
+- These links lead to another site, so the settings for external links apply to them.
+- Privacy: the visitor's browser loads the images directly from the remote server (e.g. GitHub),
+  which sees the visitor's IP address.
 
 ## Caching and ETag
 
@@ -134,9 +154,9 @@ Only text files are converted. *"The remote file is not a markdown file."* is sh
 
 ## Known limitations
 
-- **Relative links and images** inside the markdown file (e.g. `docs/install.md`,
-  `images/logo.png`) are not rewritten yet, so they point to your own site and do not work.
-  Planned for a later version.
+- Relative links in raw HTML tags (`<a href>`, `<img src>`) are not changed, so they point to your
+  own site. Use the markdown form `![text](images/logo.png)`.
+- If the name of a GitHub branch contains `/`, links starting with `/` get a wrong URL.
 - One file per module; links to other markdown files are not displayed inside Joomla
   (see [doc/relativeLinks_followingMdFiles.md](doc/relativeLinks_followingMdFiles.md)).
 - No private repositories (no login or token).

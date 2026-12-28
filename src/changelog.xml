@@ -15,9 +15,12 @@
 		<date>2026-12-27</date>
 		<fix>
 			<item>Fatal error "Cannot declare class ComposerAutoloaderInit..." when the plugin plg_content_remotemarkdown is installed too</item>
+			<item>Heading IDs are the same as on GitHub: '_' is kept, 'A &amp; B' becomes 'a--b'</item>
 		</fix>
 		<addition>
 			<item>Files that are not markdown (HTML pages, images, PDF and other binary files) show an error message</item>
+			<item>Relative links and images in the markdown file work, they are changed to full URLs</item>
+			<item>Setting Links to Markdown Files: relative links to files on GitHub open the GitHub page (default) or the raw file</item>
 		</addition>
 		<change>
 			<item>URLs without a valid host name show the message for invalid URLs</item>

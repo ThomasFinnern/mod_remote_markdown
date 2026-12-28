@@ -12,6 +12,7 @@ Project to create a joomla 6.x module to display markdown files by given remote 
    - src/Helper/RemoteFile.php: load (Joomla\Http\HttpFactory), URL, GitHub raw URL, file type checks
    - src/Helper/HtmlCache.php: cache of HTML + ETag; increase HTML_VERSION when the generated HTML changes
    - src/Helper/UrlResolver.php: relative link + URL of the file -> absolute URL (pure PHP), used by ConverterFactory
+   - src/Helper/GitHubSlugNormalizer.php: heading IDs like GitHub, used by ConverterFactory
    - src/Helper/ConverterFactory.php: builds league/commonmark converter from module params
    - tmpl/default.php, language/en-GB/*.ini
    - vendor/: league/commonmark and dependencies, committed to git (do not ignore)
@@ -40,8 +41,8 @@ Both projects convert a markdown file from a remote URL to HTML in Joomla:
 
 - Read only from here, never change it (it has its own CLAUDE.md).
 - Shared: league/commonmark in `src/vendor`; keep `composer.lock` versions in step (if both are installed,
-  the first loaded autoloader wins). The plugin's `src/src/Helper/ConverterFactory.php` is a copy of this one:
-  mention changes here that the plugin should take over.
+  the first loaded autoloader wins). The plugin's `src/src/Helper/ConverterFactory.php`, `UrlResolver.php` and
+  `GitHubSlugNormalizer.php` are copies of the ones here: mention changes here that the plugin should take over.
 - Same tooling: `.buildPHP` with `..\buildExtension`, JED checker, update server file in `.update/`.
 
 ## Conventions
@@ -60,6 +61,9 @@ Both projects convert a markdown file from a remote URL to HTML in Joomla:
 ## Decisions
 - Markdown converter: league/commonmark (not Parsedown), safe defaults (raw HTML escaped, unsafe links blocked)
 - Errors: short message for everyone, technical details only in Joomla debug mode
+- Relative links (step 7): .md files, names without extension -> GitHub page (parameter md_link_target: page/raw),
+  folders always GitHub page, images and other files always the raw file; '/...' = top of the repository on GitHub;
+  links in raw HTML tags are not changed
 - Module shows one file; browsing linked .md files would be a component (see doc)
 
 
@@ -84,8 +88,8 @@ Both projects convert a markdown file from a remote URL to HTML in Joomla:
    Decided: first release is 0.1.0, Joomla 6 only. changelog.xml has one entry 0.1.0,
    add items to it for every change until the release.
    Open question: who publishes (tag/push/GitHub release)
-7. [~] relative links: rewrite to absolute in the commonmark document tree, PHPUnit tests with
-       testData/relLinksFolders, decide target of .md links (see doc/relativeLinks_followingMdFiles.md)
+7. [x] relative links: rewritten to absolute in the commonmark document tree (UrlResolver, ConverterFactory),
+       PHPUnit tests with testData/relLinksFolders, parameter md_link_target
 
 ## Current step
 Step 6d. owner  of code actually reads code to learn it 

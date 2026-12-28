@@ -45,7 +45,7 @@ class HtmlCache
      * Version of the generated HTML, part of the cache key. Increase it when the conversion changes:
      * otherwise old HTML is used as long as the remote file is unchanged (304 Not Modified).
      */
-    private const int HTML_VERSION = 2;
+    private const int HTML_VERSION = 3;
 
     /**
      * Cache time in minutes (at least 1).
