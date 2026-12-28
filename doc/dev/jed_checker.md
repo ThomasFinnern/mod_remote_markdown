@@ -1,7 +1,7 @@
 # JED Checker – results and notes for the JED upload
 
-Results of the JED Checker (`com_jedchecker`) for `mod_remotemarkdown.0.2.0_20261227.zip`
-(release build 0.2.0), checked on 2026-12-27 on the local site `jed_checker6x` (Joomla 6; the module supports Joomla 6 only).
+Results of the JED Checker (`com_jedchecker`) for `mod_remotemarkdown.0.2.0_20261228.zip`
+(release 0.2.0), checked on 2026-12-28 on the local site `jed_checker6x` (Joomla 6; the module supports Joomla 6 only).
 Run with the Claude Code skill `/jed_checker` (`.claude/skills/jed_checker/`); raw results (JSON, screenshot) in
 `.packages/jed_checker/<site>/` (not in git).
 

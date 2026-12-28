@@ -12,7 +12,7 @@
 		<element>mod_remotemarkdown</element>
 		<type>module</type>
 		<version>0.2.0</version>
-		<date>2026-12-27</date>
+		<date>2026-12-28</date>
 		<fix>
 			<item>Fatal error "Cannot declare class ComposerAutoloaderInit..." when the plugin plg_content_remotemarkdown is installed too</item>
 			<item>Heading IDs are the same as on GitHub: '_' is kept, 'A &amp; B' becomes 'a--b'</item>
