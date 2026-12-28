@@ -11,7 +11,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class ConverterFactoryTest extends TestCase
 {
-    private const string RAW = 'https://raw.githubusercontent.com/user/repo/main';
+    private const string RAW  = 'https://raw.githubusercontent.com/user/repo/main';
+    private const string BLOB = 'https://github.com/user/repo/blob/main';
+    private const string TREE = 'https://github.com/user/repo/tree/main';
 
     /**
      * Converts markdown with the given options.
@@ -112,7 +114,39 @@ final class ConverterFactoryTest extends TestCase
             'src="' . self::RAW . '/docs/images/x.png"',
             $this->convert('![x](images/x.png)', [], $base)
         );
-        $this->assertStringContainsString('href="' . self::RAW . '/b.md#c"', $this->convert('[x](../b.md#c)', [], $base));
+        $this->assertStringContainsString('href="' . self::BLOB . '/b.md#c"', $this->convert('[x](../b.md#c)', [], $base));
+    }
+
+    public function testMarkdownLinkTargetRaw(): void
+    {
+        $options = ['md_link_target' => 'raw'];
+        $base    = self::RAW . '/docs/a.md';
+
+        $this->assertStringContainsString('href="' . self::RAW . '/docs/b.md"', $this->convert('[x](b.md)', $options, $base));
+        $this->assertStringContainsString('href="' . self::RAW . '/LICENSE"', $this->convert('[x](../LICENSE)', $options, $base));
+        $this->assertStringContainsString('href="' . self::TREE . '/docs/sub/"', $this->convert('[x](sub/)', $options, $base));
+    }
+
+    public function testNameWithoutExtensionOpensPage(): void
+    {
+        $html = $this->convert('[x](../LICENSE)', [], self::RAW . '/docs/a.md');
+
+        $this->assertStringContainsString('href="' . self::BLOB . '/LICENSE"', $html);
+    }
+
+    public function testMarkdownLinkOnOtherServer(): void
+    {
+        $html = $this->convert('[x](b.md) [y](sub/)', [], 'https://x.org/docs/a.md');
+
+        $this->assertStringContainsString('href="https://x.org/docs/b.md"', $html);
+        $this->assertStringContainsString('href="https://x.org/docs/sub/"', $html);
+    }
+
+    public function testFullRawUrlIsKept(): void
+    {
+        $html = $this->convert('[x](' . self::RAW . '/b.md)', [], self::RAW . '/a.md');
+
+        $this->assertStringContainsString('href="' . self::RAW . '/b.md"', $html);
     }
 
     public function testRelativeLinkKeptWithoutBaseUrl(): void
@@ -153,21 +187,22 @@ final class ConverterFactoryTest extends TestCase
         preg_match_all('/<(?:a|img)[^>]* (?:href|src)="([^"]*)"/', $html, $match);
 
         $folder = self::RAW . '/folder%20C/';
-        $fileC3 = $folder . 'sub%20C2/sub%20C3/file%20C3.md';
+        $page   = self::BLOB . '/folder%20C/';
+        $fileC3 = $page . 'sub%20C2/sub%20C3/file%20C3.md';
 
         $this->assertSame([
             $fileC3 . '#2-typical-links-must-be-kept',
-            self::RAW . '/root.md',
-            self::RAW . '/root.md?raw=true',
+            self::BLOB . '/root.md',
+            self::BLOB . '/root.md?raw=true',
             $fileC3,
             $fileC3,
-            $folder . 'sub%20C2/sub%20C3/',
+            self::TREE . '/folder%20C/sub%20C2/sub%20C3/',
             $folder . 'files/sample.pdf',
             $folder . 'images/pic.png',
             self::RAW . '/images/pic.png',
-            self::RAW . '/doc/readme.md',
+            self::BLOB . '/doc/readme.md',
             $fileC3,
-            $folder . 'my%20file.md',
+            $page . 'my%20file.md',
         ], $match[1]);
     }
 

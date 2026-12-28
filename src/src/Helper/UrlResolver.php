@@ -91,6 +91,31 @@ class UrlResolver
     }
 
     /**
+     * Changes the URL of a raw GitHub file to the URL of its page on GitHub, other URLs are unchanged.
+     *
+     * Files get /blob/, folders ('/' at the end) get /tree/:
+     * https://raw.githubusercontent.com/{user}/{repo}/{ref}/{path} -> https://github.com/{user}/{repo}/blob/{ref}/{path}
+     *
+     * @param   string  $url  Absolute URL.
+     *
+     * @return  string
+     */
+    public function toPageUrl(string $url): string
+    {
+        // (?| ... ): user/repo is group 1 in both forms
+        $pattern = '~^https://(?|raw\.githubusercontent\.com/([^/?#]+/[^/?#]+)|github\.com/([^/?#]+/[^/?#]+)/raw)'
+            . '/([^?#]+)(.*)$~i';
+
+        if (!preg_match($pattern, $url, $match)) {
+            return $url;
+        }
+
+        $view = str_ends_with($match[2], '/') ? 'tree' : 'blob';
+
+        return 'https://github.com/' . $match[1] . '/' . $view . '/' . $match[2] . $match[3];
+    }
+
+    /**
      * Checks that a link is relative and points to another file.
      *
      * @param   string  $link  Link as written in the file.

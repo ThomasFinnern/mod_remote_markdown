@@ -97,12 +97,13 @@ class ConverterFactory
         }
 
         if ($baseUrl !== '') {
-            $resolver = new UrlResolver($baseUrl);
+            $resolver   = new UrlResolver($baseUrl);
+            $isPageView = $params->get('md_link_target', 'page') !== 'raw';
 
             // Default priority 0: runs before the external link extension (-50), so it sees the absolute URLs
             $environment->addEventListener(
                 DocumentParsedEvent::class,
-                fn (DocumentParsedEvent $event) => $this->resolveLinks($event, $resolver)
+                fn (DocumentParsedEvent $event) => $this->resolveLinks($event, $resolver, $isPageView)
             );
         }
 
@@ -150,20 +151,54 @@ class ConverterFactory
     /**
      * Changes relative links and images of the parsed document to absolute URLs.
      *
+     * Images always get the URL of the file itself, links may get the page view of GitHub.
      * Links in raw HTML and in code are no link nodes, they stay as they are.
      *
-     * @param   DocumentParsedEvent  $event     Event with the parsed document.
-     * @param   UrlResolver          $resolver  Resolver with the URL of the markdown file.
+     * @param   DocumentParsedEvent  $event       Event with the parsed document.
+     * @param   UrlResolver          $resolver    Resolver with the URL of the markdown file.
+     * @param   bool                 $isPageView  Links to markdown files open the page view of GitHub.
      *
      * @return  void
      */
-    private function resolveLinks(DocumentParsedEvent $event, UrlResolver $resolver): void
+    private function resolveLinks(DocumentParsedEvent $event, UrlResolver $resolver, bool $isPageView): void
     {
         foreach ($event->getDocument()->iterator() as $node) {
-            if ($node instanceof Link || $node instanceof Image) {
-                $node->setUrl($resolver->resolve($node->getUrl()));
+            if (!$node instanceof Link && !$node instanceof Image) {
+                continue;
             }
+
+            $link = $node->getUrl();
+            $url  = $resolver->resolve($link);
+
+            // Only former relative links: full URLs stay as the author wrote them
+            if ($node instanceof Link && $url !== $link && $this->needsPageView($url, $isPageView)) {
+                $url = $resolver->toPageUrl($url);
+            }
+
+            $node->setUrl($url);
         }
+    }
+
+    /**
+     * Checks whether a link should open the page view of GitHub instead of the file itself.
+     *
+     * Folders always, they have no raw view. Markdown files and names without extension
+     * (LICENSE, or a folder without '/' at the end) depend on the parameter.
+     *
+     * @param   string  $url         Absolute URL.
+     * @param   bool    $isPageView  Links to markdown files open the page view of GitHub.
+     *
+     * @return  bool
+     */
+    private function needsPageView(string $url, bool $isPageView): bool
+    {
+        $path = substr($url, 0, strcspn($url, '?#'));
+
+        if (str_ends_with($path, '/')) {
+            return true;
+        }
+
+        return $isPageView && \in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['md', 'markdown', ''], true);
     }
 
     /**

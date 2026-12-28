@@ -62,6 +62,10 @@
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
+        <field name="md_link_target" type="list" label="MOD_REMOTEMARKDOWN_FIELD_MD_LINK_TARGET_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_MD_LINK_TARGET_DESC" default="page" filter="word">
+          <option value="page">MOD_REMOTEMARKDOWN_FIELD_MD_LINK_TARGET_PAGE</option>
+          <option value="raw">MOD_REMOTEMARKDOWN_FIELD_MD_LINK_TARGET_RAW</option>
+        </field>
         <field name="external_new_window" type="radio" layout="joomla.form.field.radio.switcher" label="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NEW_WINDOW_LABEL" description="MOD_REMOTEMARKDOWN_FIELD_EXTERNAL_NEW_WINDOW_DESC" default="0" filter="integer">
           <option value="0">JNO</option>
           <option value="1">JYES</option>

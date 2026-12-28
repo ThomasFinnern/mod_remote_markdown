@@ -128,6 +128,32 @@ final class UrlResolverTest extends TestCase
     }
 
     /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function pageUrlProvider(): array
+    {
+        $page = 'https://github.com/user/repo';
+
+        return [
+            'file'                => [self::RAW . '/docs/a.md', $page . '/blob/main/docs/a.md'],
+            'query and anchor'    => [self::RAW . '/a.md?x=1#part/2', $page . '/blob/main/a.md?x=1#part/2'],
+            'folder'              => [self::RAW . '/docs/', $page . '/tree/main/docs/'],
+            'folder with anchor'  => [self::RAW . '/docs/#readme', $page . '/tree/main/docs/#readme'],
+            'repository top'      => [self::RAW . '/', $page . '/tree/main/'],
+            'raw link'            => [$page . '/raw/refs/heads/main/a.md', $page . '/blob/refs/heads/main/a.md'],
+            'github page'         => [$page . '/blob/main/a.md', $page . '/blob/main/a.md'],
+            'other server'        => ['https://x.org/user/repo/main/a.md', 'https://x.org/user/repo/main/a.md'],
+            'above the reference' => ['https://raw.githubusercontent.com/user/', 'https://raw.githubusercontent.com/user/'],
+        ];
+    }
+
+    #[DataProvider('pageUrlProvider')]
+    public function testToPageUrl(string $url, string $expected): void
+    {
+        $this->assertSame($expected, (new UrlResolver(self::RAW . '/a.md'))->toPageUrl($url));
+    }
+
+    /**
      * Section 1 of each test file links to all other files and names the target: "[..](link) — `target`".
      */
     public function testLinksBetweenAllTestFiles(): void
