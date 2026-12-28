@@ -1,4 +1,4 @@
-![Remote Markdown icon](https://github.com/ThomasFinnern/mod_remote_markdown/blob/main/.iconJed/togther.03.svg?raw=true)
+![Remote Markdown icon](.iconJed/togther.03.svg)
 
 # Remote Markdown (mod_remotemarkdown)
 
